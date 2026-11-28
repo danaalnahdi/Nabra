@@ -1,7 +1,9 @@
-streamlit>=1.67
-soundfile>=0.12
-numpy
-scipy
-matplotlib
-torch
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1
+streamlit==1.67.0
 transformers==5.18.0
+huggingface_hub==2.5.0
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0
+matplotlib==3.11.2

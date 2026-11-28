@@ -18,6 +18,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 CHECKPOINT = os.environ.get("NABRA_CHECKPOINT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "best.pt"))
+# If best.pt is not next to this file, it is downloaded from the Hugging Face model repo below.
+WEIGHTS_REPO = os.environ.get("NABRA_WEIGHTS_REPO", "dana-alnahdi1422/nabra-weights")
 # Main model: XLS-R 300M + WPT + AASIST (run xlsr300m__wpt__ftrecipe__lr0.0001__seed42, epoch 18 chosen on dev).
 # Threshold = EER threshold on the Track 1 development-test set (whole clip); final-test EER 5.93%.
 THRESHOLD = 10.4609375
@@ -522,7 +524,8 @@ class WPTEncoder(nn.Module):
         super().__init__()
         conf = AutoConfig.from_pretrained(hf_name)
         conf.apply_spec_augment = CFG["spec_augment"]
-        self.ssl = AutoModel.from_pretrained(hf_name, config=conf)
+        # Only the architecture is built here; all weights (XLS-R included) come from best.pt in load_model().
+        self.ssl = AutoModel.from_config(conf)
         self.ssl.requires_grad_(False)
         self.is_wavlm = conf.model_type == "wavlm"
         self.pre_ln = bool(conf.do_stable_layer_norm)
@@ -626,7 +629,7 @@ def gatr_window(x, target):
 def window_scores(W):
     with torch.autocast(**AMP):
         return np.concatenate([score_of(_MODEL(torch.from_numpy(np.ascontiguousarray(b)).to(DEVICE))).float().cpu().numpy()
-                               for b in np.array_split(W, int(np.ceil(len(W) / 16)))])
+                               for b in np.array_split(W, int(np.ceil(len(W) / 4)))])
 
 
 def explain_clip(x, target=None):
@@ -670,14 +673,24 @@ def plot_explanation(e, title=""):
 _MODEL, _LOCK, ATT, HF_ATTN = None, Lock(), {"keep": False, "A": []}, None
 
 
+def checkpoint_path():
+    if os.path.exists(CHECKPOINT):
+        return CHECKPOINT
+    from huggingface_hub import hf_hub_download
+    return hf_hub_download(WEIGHTS_REPO, "best.pt")
+
+
 def load_model():
     global _MODEL, HF_ATTN
     with _LOCK:
         if _MODEL is None:
             torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False
-            m = Detector(CFG["hf_model"])
-            ck = torch.load(CHECKPOINT, map_location="cpu", weights_only=False)
-            m.load_state_dict(ck["model"]); m.to(DEVICE).eval()
+            # Low memory: build the model without allocating weights, then map best.pt from disk (no extra copy).
+            with torch.device("meta"):
+                m = Detector(CFG["hf_model"])
+            ck = torch.load(checkpoint_path(), map_location="cpu", weights_only=False, mmap=True)
+            m.load_state_dict(ck["model"], assign=True); del ck
+            m.to(DEVICE).eval()
             layers = m.enc.ssl.encoder.layers
             HF_ATTN = type(layers[0].attention).forward
             for layer in layers:
