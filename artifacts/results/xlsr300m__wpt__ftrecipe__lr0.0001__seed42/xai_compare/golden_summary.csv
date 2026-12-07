@@ -1,0 +1,4 @@
+method,hosts_with_map,RMA_spliced,RMA_control,chance,minus_chance,minus_control,localizes
+GATR,200,39.988609313964844,28.174518585205078,27.888059701492534,"12.1 [10.9, 13.3]","11.8 [10.5, 13.2]",True
+GradientSHAP,200,34.325843811035156,28.999263763427734,27.888059701492534,"6.4 [4.1, 8.9]","5.3 [2.9, 7.7]",True
+Grad-CAM,0,,,27.888059701492534,no map,no map,False

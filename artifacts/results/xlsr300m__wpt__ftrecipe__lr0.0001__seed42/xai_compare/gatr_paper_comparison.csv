@@ -1,0 +1,14 @@
+split,metric,better,GATR,GradientSHAP,winner
+golden,RMA (%),higher,39.988609313964844,34.325843811035156,GATR
+dev,perturbation pos (advantage over random),higher,3.0000000000000018,1.45,GATR
+dev,perturbation neg (advantage over random),higher,5.0375000000000005,3.18,GATR
+dev,AD,lower,0.17401627,49.90774154663086,GATR
+dev,AI,higher,8.0,5.25,GATR
+dev,AG,higher,3.3057902,2.817483901977539,GATR
+dev,Fid_In,higher,91.75,62.74999999999999,GATR
+test,perturbation pos (advantage over random),higher,2.012500000000003,3.99,GradientSHAP
+test,perturbation neg (advantage over random),higher,3.375,4.4,GradientSHAP
+test,AD,lower,11.6768265,49.96367263793945,GATR
+test,AI,higher,23.25,47.0,GradientSHAP
+test,AG,higher,5.384493,45.41603088378906,GradientSHAP
+test,Fid_In,higher,97.0,52.75,GATR

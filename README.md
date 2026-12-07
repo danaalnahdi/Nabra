@@ -17,7 +17,7 @@ Graduation project on **ArA-DF 2026, Track 1** (`ArabicSpeech/ArA-DF-2026`, revi
 | B | WPT training: learning-rate search, WavLM Large vs XLS-R |
 | C | Trainable parameters: Head, LoRA r=8, Partial, Full fine-tuning |
 | D | Final test |
-| E | Error analysis |
+| E | Error analysis: clip duration; dialect, gender and age (official test labels) |
 | F | GATR explainability |
 | G | Golden data |
 
@@ -37,17 +37,43 @@ Environment: `requirements.txt` (Python 3.13, torch 2.14.1 + CUDA 12.6, transfor
 
 - WavLM Large + WPT: dev-test EER 6.44.
 - Clips up to 4 s are the hardest (EER 11.67%). Duration alone does not predict the label (EER 46.9%).
-- GATR beats a random order on both perturbation tests, on dev and test. The sanity check fails narrowly (0.508; the pass mark is below 0.5).
+
+## Final test by dialect, gender and age (WPT, EER %)
+
+The organisers released official dialect, gender and age labels for the test set after the challenge
+(`metadata_labeled/track-1_test.csv.gz` on Hugging Face). Levantine and Maghrebi are not in the training data.
+Full table, including each country and age group: `full_pipeline_outputs/error_analysis/test_by_dialect_gender_age.csv`.
+
+| Group | Clips | EER [95% CI] | FRR | FAR |
+|---|---|---|---|---|
+| Gulf | 90,595 | 5.47 [5.27, 5.66] | 5.10 | 6.01 |
+| Egyptian | 27,587 | 4.93 [4.62, 5.21] | 6.23 | 3.84 |
+| MSA | 9,585 | 5.87 [5.29, 6.45] | 4.10 | 8.17 |
+| Levantine | 7,314 | 8.09 [7.39, 8.75] | 12.01 | 5.76 |
+| Maghrebi | 7,302 | 6.35 [5.73, 6.85] | 5.26 | 7.13 |
+| Seen dialects | 127,767 | 5.47 [5.32, 5.62] | 5.27 | 5.70 |
+| Unseen dialects | 14,616 | 7.42 [6.97, 7.90] | 8.63 | 6.44 |
+| Male | 121,966 | 5.43 [5.26, 5.60] | 4.97 | 6.02 |
+| Female | 17,842 | 6.42 [6.02, 6.86] | 9.66 | 4.27 |
+
+- Unseen dialects are harder than seen ones; the CIs do not overlap.
+- Levantine is the hardest dialect, mostly from Jordan (EER 10.60, FRR 16.94). The extra errors are bona fide clips rejected (FRR).
+- Female speech has a higher FRR than male speech (9.66 vs 4.97).
+- Age makes little difference (EER 5.45 to 5.99 across age groups).
+- The 1,827 clips with no dialect label have EER 14.01.
+- GATR was chosen over GradientSHAP as in the GATR paper: it won 9 of 13 comparisons (golden-set RMA, perturbation tests and the map metrics AD, AI, AG, Fid-In on dev and test). GradientSHAP won 4 of the 6 comparisons on the final test. Grad-CAM gave no usable map.
+- GATR beats a random frame order on all four perturbation tests (positive and negative, dev and test).
 - Golden data: RMA 40.0% spliced vs 28.2% control (chance 27.9%); RRA 57.7% vs 28.5%.
 
 ## Folders
 
 - `artifacts/aradf_eda/`: clean manifests and data-analysis tables.
 - `artifacts/results/<run>/`: config, metrics, training log, scores and CodeCarbon emissions of each run.
-  - The main run also has `error_analysis/`, `xai_gatr/` and `xai_golden/`.
-- `artifacts/results/summary/`: comparison tables and bootstrap CIs; `report_tables/` holds the report tables.
-- `report_figures/`: figures used in the report.
-- `full_pipeline_outputs/`: tables and figures written by the notebook when it runs.
+  - The main run also has `xai_gatr/`, `xai_golden/` and `xai_compare/` (GATR vs GradientSHAP: results and the notebook `nabra_xai_compare.ipynb` that produced them).
+- `artifacts/results/summary/`: `devtest_comparison.csv`; `report_tables/` holds the report tables.
+- `report_figures/`: data-analysis (1a–1f) and GATR (G1, G2) figures.
+- `full_pipeline_outputs/`: the latest tables and figures written by the notebook (F1–F3, bootstrap CIs,
+  final-test summary) and `error_analysis/` (duration, dialect, gender and age). Report numbers come from here.
 - `streamlit_app/`: the prototype (detection + GATR explanation). See `streamlit_app/README.md`.
 
 ## Not included

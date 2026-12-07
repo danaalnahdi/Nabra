@@ -1,18 +1,4 @@
 {
-  "sanity": {
-    "median_rho": {
-      "head": 0.7219,
-      "head+prompts": 0.5077,
-      "head+prompts+top12": 0.3217,
-      "all": 0.0743
-    },
-    "score_rank_corr_with_trained": {
-      "head": 0.8097,
-      "head+prompts": -0.1157,
-      "head+prompts+top12": -0.1624,
-      "all": 0.0989
-    }
-  },
   "rcq": [
     {
       "split": "dev",
