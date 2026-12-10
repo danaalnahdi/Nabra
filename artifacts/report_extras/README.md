@@ -24,3 +24,12 @@ Selected model: XLS-R 300M + WPT, evaluated without retraining.
 | `narrowband_spectrum_with_test` | Fig. 6: long-term average spectra |
 | `duration_all_splits.png` | Fig. 7: duration distribution across all splits |
 | `confusion_matrix.png` | Fig. 10: confusion matrix of XLS-R WPT on the final test |
+
+## dialect_comparison/ (report Tables IX and X, Section 7.2)
+
+Final-test EER per dialect family for all seven final-tested models, using the official test labels.
+Seen: Gulf, Egyptian, MSA. Unseen: Levantine, Maghrebi. The 1,827 clips without a dialect label are excluded.
+
+- `compute_dialect_comparison.py`: reads the scores in `artifacts/results/` and the official labels file (`python compute_dialect_comparison.py <track-1_test_labeled.csv.gz>`).
+- `test_eer_by_dialect_all_models.csv`: EER (%) per dialect, Seen and Unseen, for every model.
+- `xlsr_vs_wavlm_bootstrap_by_dialect.csv`: XLS-R minus WavLM (WPT and Full FT), with 95% CIs from 2,000 paired, label-stratified bootstrap resamples (seed 42).
