@@ -1,4 +1,4 @@
-# Nabra (ArA-DF 2026) environment — Python 3.13.5
+# Nabra (ArA-DF 2026) environment — Python 3.13.16
 # Install torch with CUDA 12.6 first:
 #   python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
 # Then the rest:
