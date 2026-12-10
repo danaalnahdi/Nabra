@@ -1,0 +1,16 @@
+{
+  "method": "WavLM WPT",
+  "run": "wavlm_large__wpt__ftrecipe__lr0.0001__seed42",
+  "best_epoch": 20,
+  "clips": 144210,
+  "threshold_from_devtest": 8.546875,
+  "devtest_eer_whole_clip": 6.441725438020674,
+  "test_eer_whole_clip": 6.473071861879854,
+  "test_auc": 98.25423470897717,
+  "test_accuracy_at_devtest_threshold": 93.62942930448651,
+  "test_frr_at_devtest_threshold": 6.863940601035146,
+  "test_far_at_devtest_threshold": 6.20090022086164,
+  "check_corr_devtest": 0.9993725101346934,
+  "minutes": 79.86029645601909,
+  "quick_test": false
+}
